@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKF Admin - Knowledge Base</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            padding: 24px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 28px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .header-left h1 {
+            font-size: 26px;
+            color: #1a2332;
+        }
+        .header-left p {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .back-link {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1a2332;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            font-size: 14px;
+            color: #64748b;
+        }
+        .stat-item strong {
+            color: #1a2332;
+        }
+        .stat-item .value {
+            font-weight: 700;
+            color: #3b82f6;
+        }
+        
+        /* Note Grid */
+        .note-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Note Card */
+        .note-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .note-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.12);
+        }
+        .note-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .note-card .card-header h3 {
+            font-size: 17px;
+            color: #1a2332;
+            flex: 1;
+        }
+        .note-card .card-id {
+            font-size: 11px;
+            color: #94a3b8;
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 2px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .note-card .tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+        .note-card .tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .note-card .tag.type-tag {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .note-card .body-preview {
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 80px;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative;
+        }
+        .note-card .body-preview::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(transparent, white);
+        }
+        .note-card .path {
+            font-size: 11px;
+            color: #94a3b8;
+            font-family: monospace;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .note-card .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .note-card .card-actions .btn {
+            font-size: 13px;
+            padding: 6px 14px;
+        }
+        .note-card .edit-indicator {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 12px;
+            color: #94a3b8;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .note-card:hover .edit-indicator {
+            opacity: 1;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            padding: 20px;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            font-size: 22px;
+            color: #1a2332;
+        }
+        .modal-header .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #94a3b8;
+            padding: 0 8px;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: #1a2332;
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #1a2332;
+        }
+        .form-group label .required {
+            color: #ef4444;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .form-group .hint {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #f1f5f9;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        .empty-state h3 {
+            color: #1a2332;
+            margin-bottom: 8px;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            animation: slideUp 0.3s ease;
+            z-index: 2000;
+            max-width: 400px;
+        }
+        .toast.success {
+            background: #10b981;
+            color: white;
+        }
+        .toast.error {
+            background: #ef4444;
+            color: white;
+        }
+        .toast.info {
+            background: #3b82f6;
+            color: white;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Loading */
+        .loading-spinner {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        .loading-spinner .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-actions {
+                justify-content: stretch;
+            }
+            .header-actions .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .note-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+            .form-actions {
+                flex-direction: column;
+            }
+            .form-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <a href="/" class="back-link">← Back to Chat</a>
+                    <h1>📚 Knowledge Base Management</h1>
+                </div>
+                <p>Click any note to edit it, or create a new one</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-success" onclick="showCreateModal()">➕ New Note</button>
+                <button class="btn btn-secondary" onclick="refreshNotes()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">📄 <strong>Total Notes:</strong> <span class="value" id="total-notes">0</span></div>
+            <div class="stat-item">🏷️ <strong>Tags:</strong> <span class="value" id="total-tags">0</span></div>
+            <div class="stat-item">📁 <strong>Categories:</strong> <span class="value" id="total-types">0</span></div>
+        </div>
+
+        <!-- Note Grid -->
+        <div id="note-grid" class="note-grid">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <div>Loading notes...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit/Create Modal -->
+    <div class="modal" id="note-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-title">✏️ Edit Note</h2>
+                    <div class="subtitle" id="modal-subtitle">Make changes and click save</div>
+                </div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <form id="note-form" onsubmit="saveNote(event)">
+                <input type="hidden" id="note-id">
+                
+                <div class="form-group">
+                    <label for="note-title">Title <span class="required">*</span></label>
+                    <input type="text" id="note-title" placeholder="Enter note title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="note-type">Type</label>
+                    <input type="text" id="note-type" placeholder="e.g., note, guide, policy, playbook">
+                    <div class="hint">Used for categorization and filtering</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="note-tags">Tags</label>
+                    <input type="text" id="note-tags" placeholder="onboarding, pricing, support, legal">
+                    <div class="hint">Separate multiple tags with commas</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="note-body">Content <span class="required">*</span></label>
+                    <textarea id="note-body" placeholder="Write your note content here using markdown..." required></textarea>
+                    <div class="hint">Supports markdown formatting (## headings, **bold**, - lists)</div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="save-btn">💾 Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================
+        // Toast Notifications
+        // ============================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // ============================================
+        // Load Notes
+        // ============================================
+        function loadNotes() {
+            const grid = document.getElementById('note-grid');
+            grid.innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <div>Loading notes...</div>
+                </div>
+            `;
+
+            fetch('/api/notes')
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`Server error: ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    const grid = document.getElementById('note-grid');
+                    grid.innerHTML = '';
+                    
+                    // Update stats
+                    document.getElementById('total-notes').textContent = data.notes.length;
+                    
+                    // Count unique tags
+                    const allTags = new Set();
+                    const allTypes = new Set();
+                    data.notes.forEach(n => {
+                        n.tags.forEach(t => allTags.add(t));
+                        if (n.type) allTypes.add(n.type);
+                    });
+                    document.getElementById('total-tags').textContent = allTags.size;
+                    document.getElementById('total-types').textContent = allTypes.size;
+                    
+                    if (data.notes.length === 0) {
+                        grid.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">📝</div>
+                                <h3>No notes yet</h3>
+                                <p style="color:#64748b;">Create your first note by clicking the "New Note" button</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    data.notes.forEach(note => {
+                        const card = document.createElement('div');
+                        card.className = 'note-card';
+                        card.onclick = () => editNote(note.id);
+                        
+                        // Truncate body for preview
+                        const preview = note.body.length > 150 ? note.body.substring(0, 150) + '...' : note.body;
+                        
+                        card.innerHTML = `
+                            <div class="card-header">
+                                <h3>${escapeHtml(note.title)}</h3>
+                                <span class="card-id">${note.id}</span>
+                            </div>
+                            <div class="tags">
+                                ${note.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+                                ${note.type ? `<span class="tag type-tag">${escapeHtml(note.type)}</span>` : ''}
+                            </div>
+                            <div class="body-preview">${escapeHtml(preview)}</div>
+                            <div class="path">📁 ${note.path}</div>
+                            <div class="card-actions">
+                                <button class="btn btn-secondary" onclick="event.stopPropagation();editNote('${note.id}')">✏️ Edit</button>
+                                <button class="btn btn-danger" onclick="event.stopPropagation();deleteNote('${note.id}')">🗑️ Delete</button>
+                            </div>
+                            <div class="edit-indicator">✏️ Click to edit</div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                })
+                .catch(err => {
+                    document.getElementById('note-grid').innerHTML = `
+                        <div style="grid-column:1/-1;text-align:center;padding:40px;color:#ef4444;">
+                            ❌ Error loading notes: ${err.message}
+                            <br><br>
+                            <button class="btn btn-primary" onclick="loadNotes()">Retry</button>
+                        </div>
+                    `;
+                    showToast('Error loading notes: ' + err.message, 'error');
+                });
+        }
+
+        // ============================================
+        // Escape HTML
+        // ============================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================
+        // Create Note
+        // ============================================
+        function showCreateModal() {
+            document.getElementById('modal-title').textContent = '📝 Create New Note';
+            document.getElementById('modal-subtitle').textContent = 'Fill in the details to create a new knowledge note';
+            document.getElementById('note-id').value = '';
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-type').value = 'note';
+            document.getElementById('note-tags').value = '';
+            document.getElementById('note-body').value = '';
+            document.getElementById('save-btn').textContent = '💾 Create';
+            document.getElementById('note-modal').classList.add('active');
+            setTimeout(() => document.getElementById('note-title').focus(), 100);
+        }
+
+        // ============================================
+        // Edit Note
+        // ============================================
+        function editNote(id) {
+            showToast('Loading note...', 'info');
+            
+            fetch(`/api/notes/${id}`)
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`Server error: ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(note => {
+                    document.getElementById('modal-title').textContent = `✏️ Edit: ${note.title}`;
+                    document.getElementById('modal-subtitle').textContent = 'Make changes to this note and click save';
+                    document.getElementById('note-id').value = note.id;
+                    document.getElementById('note-title').value = note.title;
+                    document.getElementById('note-type').value = note.type || 'note';
+                    document.getElementById('note-tags').value = note.tags.join(', ');
+                    document.getElementById('note-body').value = note.body;
+                    document.getElementById('save-btn').textContent = '💾 Save Changes';
+                    document.getElementById('note-modal').classList.add('active');
+                    setTimeout(() => document.getElementById('note-title').focus(), 100);
+                    showToast('Note loaded', 'success');
+                })
+                .catch(err => {
+                    showToast('❌ ' + err.message, 'error');
+                });
+        }
+
+        // ============================================
+        // Save Note
+        // ============================================
+        function saveNote(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('note-id').value;
+            const data = {
+                title: document.getElementById('note-title').value.trim(),
+                type: document.getElementById('note-type').value.trim() || 'note',
+                tags: document.getElementById('note-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                body: document.getElementById('note-body').value.trim()
+            };
+
+            if (!data.title) {
+                showToast('❌ Title is required', 'error');
+                document.getElementById('note-title').focus();
+                return;
+            }
+            if (!data.body) {
+                showToast('❌ Content is required', 'error');
+                document.getElementById('note-body').focus();
+                return;
+            }
+
+            const url = id ? `/api/notes/${id}` : '/api/notes';
+            const method = id ? 'PUT' : 'POST';
+            const action = id ? 'updated' : 'created';
+
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.textContent = '⏳ Saving...';
+            saveBtn.disabled = true;
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.text().then(text => {
+                        throw new Error(`Server error: ${res.status} - ${text}`);
+                    });
+                }
+                return res.json();
+            })
+            .then(() => {
+                closeModal();
+                loadNotes();
+                showToast(`✅ Note ${action} successfully!`, 'success');
+            })
+            .catch(err => {
+                showToast('❌ Error saving note: ' + err.message, 'error');
+                saveBtn.textContent = id ? '💾 Save Changes' : '💾 Create';
+                saveBtn.disabled = false;
+            });
+        }
+
+        // ============================================
+        // Delete Note
+        // ============================================
+        function deleteNote(id) {
+            if (!confirm('⚠️ Delete this note permanently?\n\nThis action cannot be undone.')) return;
+            
+            showToast('Deleting...', 'info');
+            
+            fetch(`/api/notes/${id}`, { method: 'DELETE' })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`Server error: ${res.status}`);
+                        });
+                    }
+                    return res.json();
+                })
+                .then(() => {
+                    loadNotes();
+                    showToast('🗑️ Note deleted successfully', 'success');
+                })
+                .catch(err => {
+                    showToast('❌ Error deleting note: ' + err.message, 'error');
+                });
+        }
+
+        // ============================================
+        // Refresh Notes
+        // ============================================
+        function refreshNotes() {
+            loadNotes();
+            showToast('🔄 Notes refreshed', 'info');
+        }
+
+        // ============================================
+        // Modal Controls
+        // ============================================
+        function closeModal() {
+            document.getElementById('note-modal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('note-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                showCreateModal();
+            }
+        });
+
+        // ============================================
+        // Initialize
+        // ============================================
+        loadNotes();
+    </script>
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKF Explore</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-subtitle {
+            font-size: 15px;
+            color: #64748b;
+            margin: 0;
+            font-weight: 400;
+        }
+        .header-subtitle .highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1a2332;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+        .stats-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 32px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .stat-item strong {
+            color: #2d3748;
+        }
+        .stat-item .value {
+            font-weight: 700;
+            color: #667eea;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .model-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .model-option {
+            padding: 6px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: white;
+            color: #4a5568;
+        }
+        .model-option:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .model-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .query-area {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .query-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .query-area input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .suggestion-tag {
+            padding: 6px 14px;
+            background: #f7fafc;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+            color: #4a5568;
+        }
+        .suggestion-tag:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .answer-box {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 150px;
+            border: 2px solid #e2e8f0;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #2d3748;
+            font-size: 15px;
+        }
+        .answer-box.empty {
+            color: #a0aec0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+        .matched-notes {
+            margin-top: 16px;
+        }
+        .matched-note {
+            background: #f7fafc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .note-id {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .note-title {
+            color: #4a5568;
+        }
+        .note-tag {
+            background: #e9d8fd;
+            color: #6b46c1;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 0 2px;
+        }
+        .loading {
+            display: none;
+            color: #667eea;
+            padding: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .loading.active {
+            display: block;
+        }
+        .conversation-history {
+            max-height: 350px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            background: #f7fafc;
+        }
+        .history-entry {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+        .history-user {
+            background: #e9d8fd;
+            border-left: 4px solid #6b46c1;
+        }
+        .history-assistant {
+            background: #bee3f8;
+            border-left: 4px solid #3182ce;
+        }
+        .history-role {
+            font-weight: 700;
+            font-size: 12px;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+        .comparison-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid #e2e8f0;
+        }
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .comparison-header h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .compare-result {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+        }
+        .compare-result h5 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .compare-answer {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #2d3748;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .compare-result.mock {
+            border-color: #667eea;
+        }
+        .compare-result.local {
+            border-color: #ed8936;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+        }
+        .badge-mock {
+            background: #667eea;
+        }
+        .badge-local {
+            background: #ed8936;
+        }
+        .compare-empty {
+            text-align: center;
+            padding: 16px;
+            color: #a0aec0;
+            font-size: 13px;
+        }
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 16px 20px;
+            }
+            .header-actions {
+                justify-content: stretch;
+            }
+            .header-actions .btn {
+                flex: 1;
+                text-align: center;
+                justify-content: center;
+            }
+            .stats-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .query-area {
+                flex-direction: column;
+            }
+            .panel-title {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>OKF Explore</h1>
+                <p class="header-subtitle">Explore your <span class="highlight">OKF knowledge</span>... 🚀</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="exportConversation()">📤 Export</button>
+                <button class="btn btn-secondary" onclick="clearConversation()">🗑️ Clear</button>
+                <a href="/admin" class="btn btn-primary">⚙️ Manage Notes</a>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">📚 <strong>Notes:</strong> <span class="value" id="note-count">0</span></div>
+            <div class="stat-item">💬 <strong>Messages:</strong> <span class="value" id="msg-count">0</span></div>
+            <div class="stat-item">🔌 <strong>Model:</strong> <span class="value" id="current-model">Mock</span></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>💬 Ask Questions</span>
+                    <div class="model-selector">
+                        <div class="model-option active" data-model="mock" onclick="selectModel('mock')">📝 Mock</div>
+                        <div class="model-option" data-model="local" onclick="selectModel('local')">🖥️ Local LLM</div>
+                    </div>
+                </div>
+
+                <div class="query-area">
+                    <input type="text" id="question-input" placeholder="Ask anything about your knowledge base...">
+                    <button class="btn btn-primary" onclick="askQuestion()">Ask</button>
+                </div>
+
+                <div class="suggestions" id="suggestions-container">
+                    <span style="font-size:13px;color:#4a5568;font-weight:600;">Quick questions:</span>
+                    <div id="suggestion-list" style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <span style="color:#a0aec0;">Loading suggestions...</span>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">⏳ Thinking...</div>
+
+                <div id="answer-container">
+                    <div class="answer-box empty" id="answer-box">
+                        💡 Ask a question to get started
+                    </div>
+                </div>
+
+                <div class="matched-notes" id="matched-notes-container"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📝 Conversation</span>
+                </div>
+                
+                <div class="conversation-history" id="conversation-history">
+                    <div style="color:#a0aec0;text-align:center;padding:20px;">
+                        No conversation yet. Ask a question above.
+                    </div>
+                </div>
+
+                <div class="comparison-section">
+                    <div class="comparison-header">
+                        <h4>🔄 Model Comparison</h4>
+                        <button class="btn btn-success" onclick="compareModels()" style="font-size:12px;padding:5px 14px;">
+                            Compare
+                        </button>
+                    </div>
+                    <div id="comparison-container">
+                        <div class="compare-empty">
+                            Click "Compare" to see Mock vs Local LLM responses side by side
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let conversationId = localStorage.getItem('conversationId') || generateUUID();
+        let selectedModel = 'mock';
+        let messageCount = 0;
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function selectModel(model) {
+            selectedModel = model;
+            document.querySelectorAll('.model-option').forEach(el => {
+                el.classList.toggle('active', el.dataset.model === model);
+            });
+            document.getElementById('current-model').textContent = 
+                model === 'mock' ? 'Mock' : 'Local LLM';
+        }
+
+        function askQuestion() {
+            const input = document.getElementById('question-input');
+            const question = input.value.trim();
+            if (!question) return;
+
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            const answerBox = document.getElementById('answer-box');
+            answerBox.className = 'answer-box';
+            answerBox.textContent = '...';
+
+            // Get the actual selected model from the active element
+            const activeModel = document.querySelector('.model-option.active');
+            const model = activeModel ? activeModel.dataset.model : 'mock';
+            
+            console.log('📤 Sending question with model:', model);
+
+            fetch('/api/ask', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    question: question,
+                    conversation_id: conversationId,
+                    model: model,
+                    temperature: 0.0
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                loading.classList.remove('active');
+                if (data.error) {
+                    answerBox.textContent = '❌ Error: ' + data.error;
+                    return;
+                }
+                
+                answerBox.innerHTML = data.answer.replace(/\n/g, '<br>');
+                messageCount++;
+                document.getElementById('msg-count').textContent = messageCount;
+                
+                const container = document.getElementById('matched-notes-container');
+                container.innerHTML = '<div style="margin-top:12px;font-weight:600;color:#2d3748;">📄 Used Notes:</div>';
+                if (data.matched && data.matched.length > 0) {
+                    data.matched.forEach(note => {
+                        const div = document.createElement('div');
+                        div.className = 'matched-note';
+                        div.innerHTML = `
+                            <div>
+                                <span class="note-id">${note.id}</span>
+                                <span class="note-title">- ${note.title}</span>
+                            </div>
+                            <div>
+                                ${note.tags.map(t => `<span class="note-tag">${t}</span>`).join('')}
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+                
+                addToHistory('user', question);
+                addToHistory('assistant', data.answer);
+            })
+            .catch(err => {
+                loading.classList.remove('active');
+                answerBox.textContent = '❌ Error: ' + err.message;
+            });
+        }
+
+        function quickAsk(question) {
+            document.getElementById('question-input').value = question;
+            askQuestion();
+        }
+
+        function addToHistory(role, content) {
+            const container = document.getElementById('conversation-history');
+            if (container.querySelector('[style*="text-align:center"]')) {
+                container.innerHTML = '';
+            }
+            const div = document.createElement('div');
+            div.className = `history-entry history-${role}`;
+            div.innerHTML = `
+                <div class="history-role">${role === 'user' ? '👤 You' : '🤖 Assistant'}</div>
+                <div style="font-size:14px;margin-top:4px;white-space:pre-wrap;">${content}</div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearConversation() {
+            if (!confirm('Clear conversation history?')) return;
+            conversationId = generateUUID();
+            localStorage.setItem('conversationId', conversationId);
+            document.getElementById('conversation-history').innerHTML = `
+                <div style="color:#a0aec0;text-align:center;padding:20px;">
+                    Conversation cleared.
+                </div>
+            `;
+            document.getElementById('matched-notes-container').innerHTML = '';
+            document.getElementById('answer-box').textContent = '💡 Ask a question to get started';
+            document.getElementById('answer-box').className = 'answer-box empty';
+            document.getElementById('comparison-container').innerHTML = `
+                <div class="compare-empty">
+                    Click "Compare" to see Mock vs Local LLM responses side by side
+                </div>
+            `;
+            messageCount = 0;
+            document.getElementById('msg-count').textContent = '0';
+        }
+
+        function exportConversation() {
+            fetch('/api/export', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    conversation_id: conversationId,
+                    format: 'markdown'
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.download_url;
+                } else {
+                    alert('Export failed: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(err => {
+                alert('Export error: ' + err.message);
+            });
+        }
+
+        function compareModels() {
+            const question = document.getElementById('question-input').value.trim();
+            if (!question) {
+                alert('Please enter a question first');
+                return;
+            }
+
+            const container = document.getElementById('comparison-container');
+            container.innerHTML = `
+                <div style="text-align:center;padding:16px;color:#667eea;font-weight:600;font-size:14px;">
+                    ⏳ Comparing Mock vs Local LLM...
+                </div>
+            `;
+
+            const models = ['mock', 'local'];
+            const results = {};
+            let completed = 0;
+
+            models.forEach(model => {
+                fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        question: question,
+                        conversation_id: conversationId,
+                        model: model,
+                        temperature: 0.0
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    results[model] = {
+                        answer: data.answer || 'Error: No response',
+                        used_notes: data.matched || []
+                    };
+                    completed++;
+                    
+                    if (completed === models.length) {
+                        displayComparison(results);
+                    }
+                })
+                .catch(err => {
+                    results[model] = {
+                        answer: 'Error: ' + err.message,
+                        used_notes: []
+                    };
+                    completed++;
+                    
+                    if (completed === models.length) {
+                        displayComparison(results);
+                    }
+                });
+            });
+        }
+
+        function displayComparison(results) {
+            const container = document.getElementById('comparison-container');
+            
+            container.innerHTML = `
+                <div class="comparison-grid">
+                    <div class="compare-result mock">
+                        <h5>
+                            <span class="badge badge-mock">📝 Mock</span>
+                            <span style="font-weight:400;font-size:10px;color:#94a3b8;">
+                                ${results.mock.used_notes ? results.mock.used_notes.length + ' notes' : ''}
+                            </span>
+                        </h5>
+                        <div class="compare-answer">${results.mock.answer || 'No response'}</div>
+                    </div>
+                    <div class="compare-result local">
+                        <h5>
+                            <span class="badge badge-local">🖥️ Local LLM</span>
+                            <span style="font-weight:400;font-size:10px;color:#94a3b8;">
+                                ${results.local.used_notes ? results.local.used_notes.length + ' notes' : ''}
+                            </span>
+                        </h5>
+                        <div class="compare-answer">${results.local.answer || 'No response'}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadSuggestions() {
+            fetch('/api/suggestions')
+                .then(res => res.json())
+                .then(suggestions => {
+                    const container = document.getElementById('suggestion-list');
+                    container.innerHTML = '';
+                    if (suggestions.length === 0) {
+                        container.innerHTML = `
+                            <span class="suggestion-tag" onclick="quickAsk('How should we onboard new customers?')">Onboarding</span>
+                            <span class="suggestion-tag" onclick="quickAsk('What discounts for startups?')">Startup discounts</span>
+                            <span class="suggestion-tag" onclick="quickAsk('When to escalate a bug?')">Escalation</span>
+                            <span class="suggestion-tag" onclick="quickAsk('What\'s in the 2024 roadmap?')">Roadmap</span>
+                            <span class="suggestion-tag" onclick="quickAsk('Compare our pricing tiers')">Pricing</span>
+                        `;
+                        return;
+                    }
+                    suggestions.forEach(suggestion => {
+                        const tag = document.createElement('span');
+                        tag.className = 'suggestion-tag';
+                        tag.textContent = suggestion.label;
+                        tag.onclick = () => quickAsk(suggestion.question);
+                        container.appendChild(tag);
+                    });
+                })
+                .catch(err => {
+                    console.error('Failed to load suggestions:', err);
+                    const container = document.getElementById('suggestion-list');
+                    container.innerHTML = `
+                        <span class="suggestion-tag" onclick="quickAsk('How should we onboard new customers?')">Onboarding</span>
+                        <span class="suggestion-tag" onclick="quickAsk('What discounts for startups?')">Startup discounts</span>
+                        <span class="suggestion-tag" onclick="quickAsk('When to escalate a bug?')">Escalation</span>
+                        <span class="suggestion-tag" onclick="quickAsk('What\'s in the 2024 roadmap?')">Roadmap</span>
+                        <span class="suggestion-tag" onclick="quickAsk('Compare our pricing tiers')">Pricing</span>
+                    `;
+                });
+        }
+
+        fetch('/api/notes')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('note-count').textContent = data.total;
+            })
+            .catch(err => console.error('Failed to load notes stats', err));
+
+        document.getElementById('question-input').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') askQuestion();
+        });
+
+        loadSuggestions();
+    </script>
+</body>
+</html>
