@@ -1,0 +1,21 @@
+name: AI DevOps Analysis
+
+on:
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Collect repository information
+        run: |
+          echo "Collecting DevOps information..."
+          git log -5 --oneline
+
+      - name: AI Analysis
+        run: |
+          echo "AI analysis will run here"
